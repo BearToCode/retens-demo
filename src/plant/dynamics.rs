@@ -6,7 +6,7 @@ use retens_aerospace::astro::{
     },
     coordinates::Geocentric,
     earth::FINALS2000A,
-    gravity::{GravityModel, TONGJI_GMMG2025S_4, point_mass_gravity, spherical_harmonics_gravity},
+    gravity::{GravityModel, TONGJI_GMMG2025S, point_mass_gravity, spherical_harmonics_gravity},
     time::{Epoch, Utc},
 };
 
@@ -25,13 +25,13 @@ pub fn satellite_dynamics(
     let pos_geocentric: Geocentric = fixed_to_geocentric(&pos_ecef);
 
     let acc_ecef: UVector3<Acceleration> =
-        spherical_harmonics_gravity(pos_geocentric, &TONGJI_GMMG2025S_4, 4);
+        spherical_harmonics_gravity(pos_geocentric, &TONGJI_GMMG2025S, 12);
     let acc_eci: UVector3<Acceleration> = ecef_to_eci(epoch, &FINALS2000A).rotation * acc_ecef;
 
     pos_eci.derive(vel_eci.get());
     vel_eci.derive(acc_eci);
 
-    let kep = inertial_to_keplerian(&pos_eci.get(), &vel_eci.get(), TONGJI_GMMG2025S_4.gm());
+    let kep = inertial_to_keplerian(&pos_eci.get(), &vel_eci.get(), TONGJI_GMMG2025S.gm());
 
     record!("pos_eci", pos_eci.get());
     record!("vel_eci", vel_eci.get());
