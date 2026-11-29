@@ -25,7 +25,7 @@ pub fn satellite_dynamics(
     let pos_geocentric: Geocentric = fixed_to_geocentric(&pos_ecef);
 
     let acc_ecef: UVector3<Acceleration> =
-        spherical_harmonics_gravity(pos_geocentric, &TONGJI_GMMG2025S, 4);
+        spherical_harmonics_gravity(pos_geocentric, &TONGJI_GMMG2025S, 12);
     let acc_eci: UVector3<Acceleration> = ecef_to_eci(epoch, &FINALS2000A).rotation * acc_ecef;
 
     pos_eci.derive(vel_eci.get());

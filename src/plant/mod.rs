@@ -6,6 +6,7 @@ use retens::{builtin::physics::qty::vector::IsQuantity, prelude::*};
 use retens_aerospace::astro::time::{Epoch, Utc};
 
 use crate::{
+    dispersions::{GNSS_POSITION_STD, GNSS_VELOCITY_STD},
     gnss::GNSS_SATELLITES,
     plant::{
         dynamics::{gnss_satellite_dynamics, satellite_dynamics},
@@ -13,9 +14,6 @@ use crate::{
         random::gaussian_rng,
     },
 };
-
-const GNSS_POS_STD: Length = from_base(0.5);
-const GNSS_VEL_STD: Velocity = from_base(0.005);
 
 pub struct PlantInput {
     pub epoch: Epoch<Utc>,
@@ -55,8 +53,8 @@ pub fn plant(sim: &Simulation, input: PlantInput) -> PlantOutput {
                 // The receiver reads the time on its own clock, so it takes the position of
                 // the GNSS satellite at that time rather than at the true one
                 let stamped_gnss_pos: UVector3<Length> = gnss_pos + rx_clock_bias * gnss_vel;
-                let gnss_pos_eci = add_noise(sim, stamped_gnss_pos, GNSS_POS_STD);
-                let gnss_vel_eci = add_noise(sim, gnss_vel, GNSS_VEL_STD);
+                let gnss_pos_eci = add_noise(sim, stamped_gnss_pos, GNSS_POSITION_STD);
+                let gnss_vel_eci = add_noise(sim, gnss_vel, GNSS_VELOCITY_STD);
 
                 Some(GnssSensorMeasurement {
                     gnss_pos_eci,

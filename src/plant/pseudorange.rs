@@ -6,10 +6,15 @@ use uom::ConstZero;
 use uom::si::ratio::ratio;
 use uom::typenum::P2;
 
-use crate::plant::random::gaussian_rng;
+use crate::{
+    dispersions::{
+        CLOCK_FREQUENCY_RANDOM_WALK, CLOCK_INITIAL_FREQUENCY_OFFSET, CLOCK_INITIAL_TIME_OFFSET,
+        UNMODELED_EFFECTS_STD,
+    },
+    plant::random::gaussian_rng,
+};
 
 const SENSOR_FREQUENCY: Frequency = from_base(1.0);
-const UNMODELED_EFFECTS_STD: Length = from_base(3.0);
 
 #[retens_api(frequency = SENSOR_FREQUENCY, initial = None)]
 pub fn pseudorange(
@@ -64,11 +69,6 @@ fn can_signal_pass(sat_pos: UVector3<Length>, gnss_pos: UVector3<Length>) -> boo
     theta < q!(angle: 90.0 degree)
         || distance_from_earth > min_ray_altitude + earth::equatorial_radius()
 }
-
-const CLOCK_INITIAL_TIME_OFFSET: Random<Time> = Random::gaussian(Time::ZERO, from_base(1e-4));
-const CLOCK_INITIAL_FREQUENCY_OFFSET: Random<Ratio> =
-    Random::gaussian(Ratio::ZERO, from_base(1e-7));
-const CLOCK_FREQUENCY_RANDOM_WALK: Random<Scalar> = Random::gaussian(0.0, 6e-10);
 
 #[retens_api]
 pub fn clock_bias(sim: &Simulation) -> Time {

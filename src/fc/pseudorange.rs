@@ -7,7 +7,7 @@ use retens::prelude::*;
 use uom::ConstZero;
 use uom::typenum::P2;
 
-use crate::dispersions;
+use crate::dispersions::{self, filter};
 use crate::plant::GnssSensorMeasurement;
 
 pub const MAX_SUPPORTED_SATS: usize = 32;
@@ -27,15 +27,10 @@ pub fn initial_guess() -> QVector<X, 8> {
 }
 
 pub fn initial_covariance() -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
-    let pos_std: Length = q!(length: 3.0 meter);
-    let vel_std: Velocity = q!(velocity: 20.0 meter_per_second);
-    let bias_std: Time = q!(time: 1.0e-3 second);
-    let drift_std: Ratio = q!(ratio: 1.0e-7 ratio);
-
-    let pos_var = pos_std.powi(P2::new());
-    let vel_var = vel_std.powi(P2::new());
-    let bias_var = bias_std.powi(P2::new());
-    let drift_var = drift_std.powi(P2::new());
+    let pos_var = filter::INITIAL_POSITION_STD.powi(P2::new());
+    let vel_var = filter::INITIAL_VELOCITY_STD.powi(P2::new());
+    let bias_var = filter::INITIAL_CLOCK_BIAS_STD.powi(P2::new());
+    let drift_var = filter::INITIAL_CLOCK_DRIFT_STD.powi(P2::new());
 
     QMatrix::from_diagonal(&QVector::from((
         pos_var, pos_var, pos_var, vel_var, vel_var, vel_var, bias_var, drift_var,
@@ -45,18 +40,10 @@ pub fn initial_covariance() -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
 /// The covariance of what the dynamics leave out over `dt`: white noise on the acceleration
 /// and on the clock, integrated into the states.
 pub fn process_noise(dt: Time) -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
-    // Square roots of the spectral densities, in base SI units
-    // The gravity above the degree of the filter, in m/s^1.5, tuned in simulation
-    const ACCELERATION: Scalar = 1.0e-3;
-    // The noise of the frequency of the clock, in s^0.5
-    const CLOCK_BIAS: Scalar = 1.0e-9;
-    // The wander of the frequency of the clock, in s^-0.5
-    const CLOCK_DRIFT: Scalar = 1.0e-11;
-
     let dt: Scalar = dt.value;
-    let acc = ACCELERATION * ACCELERATION;
-    let bias = CLOCK_BIAS * CLOCK_BIAS;
-    let drift = CLOCK_DRIFT * CLOCK_DRIFT;
+    let acc = filter::ACCELERATION_NOISE.powi(2);
+    let bias = filter::CLOCK_BIAS_NOISE.powi(2);
+    let drift = filter::CLOCK_DRIFT_NOISE.powi(2);
 
     // Filled in base SI units, as the entries have different quantities
     let mut noise = QMatrix::<X, <X as Axis<8>>::Inv, 8, 8>::zeros().to_base();
@@ -80,10 +67,7 @@ pub fn process_noise(dt: Time) -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
 pub fn measurement_noise()
 -> QMatrix<Y, <Y as Axis<MAX_SUPPORTED_SATS>>::Inv, MAX_SUPPORTED_SATS, MAX_SUPPORTED_SATS> {
     // The un-modeled effects on the pseudorange, and the error of the GNSS position
-    let range_std: Length = q!(length: 3.0 meter);
-    let gnss_pos_std: Length = q!(length: 1.0 meter);
-
-    let var = range_std.powi(P2::new()) + gnss_pos_std.powi(P2::new());
+    let var = filter::PSEUDORANGE_STD.powi(P2::new()) + filter::GNSS_POSITION_STD.powi(P2::new());
 
     QMatrix::from_diagonal(&UVector::from([var; MAX_SUPPORTED_SATS]))
 }
