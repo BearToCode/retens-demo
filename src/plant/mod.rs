@@ -28,6 +28,7 @@ pub struct PlantOutput {
 }
 
 pub struct GnssSensorMeasurement {
+    /// At the time of the measurement as the clock of the receiver reads it
     pub gnss_pos_eci: UVector3<Length>,
     pub gnss_vel_eci: UVector3<Velocity>,
     pub pseudorange: Length,
@@ -51,7 +52,10 @@ pub fn plant(sim: &Simulation, input: PlantInput) -> PlantOutput {
             sim.keyed(sat.norad_id as usize, || {
                 let (gnss_pos, gnss_vel) = gnss_satellite_dynamics(sim, sat);
                 let pseudorange = pseudorange(sim, sat_pos, gnss_pos, gnss_vel, rx_clock_bias)?;
-                let gnss_pos_eci = add_noise(sim, gnss_pos, GNSS_POS_STD);
+                // The receiver reads the time on its own clock, so it takes the position of
+                // the GNSS satellite at that time rather than at the true one
+                let stamped_gnss_pos: UVector3<Length> = gnss_pos + rx_clock_bias * gnss_vel;
+                let gnss_pos_eci = add_noise(sim, stamped_gnss_pos, GNSS_POS_STD);
                 let gnss_vel_eci = add_noise(sim, gnss_vel, GNSS_VEL_STD);
 
                 Some(GnssSensorMeasurement {
