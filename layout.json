@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "window": [
+    1920.0,
+    1032.0
+  ],
+  "speed": {
+    "times": 1.0
+  },
+  "collapsed": [],
+  "panes": {
+    "split": {
+      "axis": "vertical",
+      "ratio": 0.40933254,
+      "first": {
+        "split": {
+          "axis": "horizontal",
+          "ratio": 0.5,
+          "first": {
+            "pane": {
+              "tabs": [
+                {
+                  "kind": "channel",
+                  "channel": "model.plant.satellite_dynamics.pos_eci",
+                  "as": "space",
+                  "entry": 0,
+                  "environment": "Earth",
+                  "follow": 0,
+                  "camera": {
+                    "target": [
+                      2035230.9287485399,
+                      4158124.1727526104,
+                      5246035.555749181
+                    ],
+                    "distance": 605312.3990537482,
+                    "yaw": -0.9,
+                    "pitch": 0.45
+                  }
+                },
+                {
+                  "kind": "channel",
+                  "channel": "model.plant.satellite_dynamics.vel_eci",
+                  "as": "series",
+                  "entry": 0
+                }
+              ],
+              "active": 0
+            }
+          },
+          "second": {
+            "pane": {
+              "tabs": [
+                {
+                  "kind": "channel",
+                  "channel": "model.pos_error",
+                  "as": "series",
+                  "entry": 0
+                }
+              ],
+              "active": 0
+            }
+          }
+        }
+      },
+      "second": {
+        "split": {
+          "axis": "horizontal",
+          "ratio": 0.6869469,
+          "first": {
+            "pane": {
+              "tabs": [
+                {
+                  "kind": "channel",
+                  "channel": "model.flight_computer.pos_estimate",
+                  "as": "space",
+                  "entry": 0,
+                  "environment": "Earth",
+                  "follow": 0,
+                  "camera": {
+                    "target": [
+                      2028009.3980562391,
+                      4159487.2959406627,
+                      5247746.781395957
+                    ],
+                    "distance": 109.500850956036,
+                    "yaw": -0.76399994,
+                    "pitch": 1.1767964
+                  }
+                },
+                {
+                  "kind": "channel",
+                  "channel": "model.flight_computer.vel_estimate",
+                  "as": "series",
+                  "entry": 0
+                }
+              ],
+              "active": 0
+            }
+          },
+          "second": {
+            "split": {
+              "axis": "vertical",
+              "ratio": 0.4875869,
+              "first": {
+                "pane": {
+                  "tabs": [
+                    {
+                      "kind": "channel",
+                      "channel": "model.flight_computer.clock_bias_estimate",
+                      "as": "series",
+                      "entry": 0
+                    },
+                    {
+                      "kind": "channel",
+                      "channel": "model.flight_computer.clock_drift_estimate",
+                      "as": "series",
+                      "entry": 0
+                    }
+                  ],
+                  "active": 0
+                }
+              },
+              "second": {
+                "pane": {
+                  "tabs": [
+                    {
+                      "kind": "channel",
+                      "channel": "model.flight_computer.sat_count",
+                      "as": "series",
+                      "entry": 0
+                    }
+                  ],
+                  "active": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
