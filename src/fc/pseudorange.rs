@@ -47,7 +47,7 @@ pub fn initial_covariance() -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
 pub fn process_noise(dt: Time) -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
     // Square roots of the spectral densities, in base SI units
     // The gravity above the degree of the filter, in m/s^1.5, tuned in simulation
-    const ACCELERATION: Scalar = 3.0e-3;
+    const ACCELERATION: Scalar = 1.0e-3;
     // The noise of the frequency of the clock, in s^0.5
     const CLOCK_BIAS: Scalar = 1.0e-9;
     // The wander of the frequency of the clock, in s^-0.5
@@ -80,7 +80,7 @@ pub fn process_noise(dt: Time) -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
 pub fn measurement_noise()
 -> QMatrix<Y, <Y as Axis<MAX_SUPPORTED_SATS>>::Inv, MAX_SUPPORTED_SATS, MAX_SUPPORTED_SATS> {
     // The un-modeled effects on the pseudorange, and the error of the GNSS position
-    let range_std: Length = q!(length: 10.0 meter);
+    let range_std: Length = q!(length: 3.0 meter);
     let gnss_pos_std: Length = q!(length: 1.0 meter);
 
     let var = range_std.powi(P2::new()) + gnss_pos_std.powi(P2::new());

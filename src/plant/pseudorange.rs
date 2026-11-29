@@ -9,7 +9,7 @@ use uom::typenum::P2;
 use crate::plant::random::gaussian_rng;
 
 const SENSOR_FREQUENCY: Frequency = from_base(1.0);
-const UNMODELED_EFFECTS_STD: Length = from_base(10.0);
+const UNMODELED_EFFECTS_STD: Length = from_base(3.0);
 
 #[retens_api(frequency = SENSOR_FREQUENCY, initial = None)]
 pub fn pseudorange(

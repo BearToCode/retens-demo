@@ -14,8 +14,8 @@ use crate::{
     },
 };
 
-const GNSS_POS_STD: Length = from_base(1.0);
-const GNSS_VEL_STD: Velocity = from_base(0.05);
+const GNSS_POS_STD: Length = from_base(0.5);
+const GNSS_VEL_STD: Velocity = from_base(0.005);
 
 pub struct PlantInput {
     pub epoch: Epoch<Utc>,
