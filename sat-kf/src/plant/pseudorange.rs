@@ -1,10 +1,9 @@
-use retens::builtin::math::linalg::*;
-use retens::builtin::physics::constants::fundamental::universal::speed_of_light;
+use retens::builtin::{
+    math::linalg::*, physics::constants::fundamental::universal::SPEED_OF_LIGHT,
+};
 use retens::prelude::*;
+use retens::si::ratio::ratio;
 use retens_aerospace::astro::constants::planets::earth;
-use uom::ConstZero;
-use uom::si::ratio::ratio;
-use uom::typenum::P2;
 
 use crate::{
     dispersions::{
@@ -30,16 +29,15 @@ pub fn pseudorange(
 
     // Apply light travel-time offset
     let exact: Length = norm(&(sat_pos - gnss_pos));
-    let tau: Time = exact / speed_of_light();
+    let tau: Time = exact / SPEED_OF_LIGHT;
     let shifted: Length = norm(&(sat_pos - (gnss_pos - tau * gnss_vel)));
 
     // Clock offset (only rx for now)
-    let clock_correction: Length = speed_of_light() * rx_clock_bias;
+    let clock_correction: Length = SPEED_OF_LIGHT * rx_clock_bias;
 
     // Relativistic error
-    let relativistic_bias: Time =
-        -2.0 / speed_of_light().powi(P2::new()) * dot(&gnss_pos, &gnss_vel);
-    let relativistic_correction: Length = speed_of_light() * relativistic_bias;
+    let relativistic_bias: Time = -2.0 / SPEED_OF_LIGHT.powi::<2>() * dot(&gnss_pos, &gnss_vel);
+    let relativistic_correction: Length = SPEED_OF_LIGHT * relativistic_bias;
 
     // Remaining, un-modeled effects
     let random_error: Length = gaussian_rng(sim, Length::ZERO, UNMODELED_EFFECTS_STD);
@@ -58,8 +56,8 @@ fn can_signal_pass(sat_pos: UVector3<Length>, gnss_pos: UVector3<Length>) -> boo
     // Estimate the minimum altitude of the traveling signal
     let r_sat_gnss: UVector3<Length> = gnss_pos - sat_pos;
     let theta: Angle = dot(
-        &(sat_pos / norm(&sat_pos)),
-        &(r_sat_gnss / norm(&r_sat_gnss)),
+        &(sat_pos / norm(&sat_pos)).into(),
+        &(r_sat_gnss / norm(&r_sat_gnss)).into(),
     )
     .acos();
     let distance_from_earth: Length = norm(&sat_pos) * theta.sin();
@@ -67,7 +65,7 @@ fn can_signal_pass(sat_pos: UVector3<Length>, gnss_pos: UVector3<Length>) -> boo
     // Below 90 degrees, the signal travels away from the Earth, so its lowest point is at the
     // receiver
     theta < q!(angle: 90.0 degree)
-        || distance_from_earth > min_ray_altitude + earth::equatorial_radius()
+        || distance_from_earth > min_ray_altitude + earth::EQUATORIAL_RADIUS
 }
 
 #[retens_api]

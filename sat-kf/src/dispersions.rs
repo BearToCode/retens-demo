@@ -2,7 +2,6 @@
 //! the ones that the filter assumes, which are tuned apart and need not match them.
 
 use retens::prelude::*;
-use uom::ConstZero;
 
 // The initial state of the satellite
 

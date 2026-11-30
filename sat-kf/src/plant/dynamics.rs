@@ -52,10 +52,10 @@ pub fn gnss_satellite_dynamics(
     sim: &Simulation,
     sat: &GnssSatellite,
 ) -> (UVector3<Length>, UVector3<Velocity>) {
-    let pos_eci = state!(keplerian_to_inertial(&sat.orbit, earth::gm()).0);
-    let vel_eci = state!(keplerian_to_inertial(&sat.orbit, earth::gm()).1);
+    let pos_eci = state!(keplerian_to_inertial(&sat.orbit, earth::GM).0);
+    let vel_eci = state!(keplerian_to_inertial(&sat.orbit, earth::GM).1);
 
-    let acc_eci: UVector3<Acceleration> = point_mass_gravity(pos_eci.get(), earth::gm());
+    let acc_eci: UVector3<Acceleration> = point_mass_gravity(pos_eci.get(), earth::GM);
 
     pos_eci.derive(vel_eci.get());
     vel_eci.derive(acc_eci);

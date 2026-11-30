@@ -8,7 +8,7 @@ use retens_aerospace::astro::{
 use retens_app::{Color, Environment, Mesh, Object, Rotation, Texture};
 
 pub fn earth(epoch: Epoch<Utc>) -> Environment {
-    let radius = earth::mean_radius().value;
+    let radius = earth::MEAN_RADIUS.value;
     let day = Texture::decode(include_bytes!("assets/day.jpg")).expect("a valid image");
     let clouds = Texture::decode(include_bytes!("assets/clouds.jpg")).expect("a valid image");
     // From the frame of the Earth, whose prime meridian is that of the maps, into the ECI

@@ -1,14 +1,11 @@
 //! The filtering of the GNSS pseudoranges: the state, its initial estimate, the noises, and the
 //! model of the measurements.
 
-use retens::builtin::math::linalg::*;
-use retens::builtin::physics::constants::fundamental::universal::speed_of_light;
-use retens::prelude::*;
-use uom::ConstZero;
-use uom::typenum::P2;
-
 use crate::dispersions::{self, filter};
 use crate::plant::GnssSensorMeasurement;
+use retens::builtin::math::linalg::*;
+use retens::builtin::physics::constants::fundamental::universal::SPEED_OF_LIGHT;
+use retens::prelude::*;
 
 pub const MAX_SUPPORTED_SATS: usize = 32;
 
@@ -27,10 +24,10 @@ pub fn initial_guess() -> QVector<X, 8> {
 }
 
 pub fn initial_covariance() -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
-    let pos_var = filter::INITIAL_POSITION_STD.powi(P2::new());
-    let vel_var = filter::INITIAL_VELOCITY_STD.powi(P2::new());
-    let bias_var = filter::INITIAL_CLOCK_BIAS_STD.powi(P2::new());
-    let drift_var = filter::INITIAL_CLOCK_DRIFT_STD.powi(P2::new());
+    let pos_var = filter::INITIAL_POSITION_STD.powi::<2>();
+    let vel_var = filter::INITIAL_VELOCITY_STD.powi::<2>();
+    let bias_var = filter::INITIAL_CLOCK_BIAS_STD.powi::<2>();
+    let drift_var = filter::INITIAL_CLOCK_DRIFT_STD.powi::<2>();
 
     QMatrix::from_diagonal(&QVector::from((
         pos_var, pos_var, pos_var, vel_var, vel_var, vel_var, bias_var, drift_var,
@@ -67,7 +64,7 @@ pub fn process_noise(dt: Time) -> QMatrix<X, <X as Axis<8>>::Inv, 8, 8> {
 pub fn measurement_noise()
 -> QMatrix<Y, <Y as Axis<MAX_SUPPORTED_SATS>>::Inv, MAX_SUPPORTED_SATS, MAX_SUPPORTED_SATS> {
     // The un-modeled effects on the pseudorange, and the error of the GNSS position
-    let var = filter::PSEUDORANGE_STD.powi(P2::new()) + filter::GNSS_POSITION_STD.powi(P2::new());
+    let var = filter::PSEUDORANGE_STD.powi::<2>() + filter::GNSS_POSITION_STD.powi::<2>();
 
     QMatrix::from_diagonal(&UVector::from([var; MAX_SUPPORTED_SATS]))
 }
@@ -92,19 +89,19 @@ pub fn get_model(
         let mut y = UVector::<Length, MAX_SUPPORTED_SATS>::zeros();
 
         for (idx, m) in measurements.iter().enumerate() {
-            let tau: Time = m.pseudorange / speed_of_light();
+            let tau: Time = m.pseudorange / SPEED_OF_LIGHT;
 
             // Apply light travel-time offset
-            let corrected_gnss_pos: UVector3<Length> = m.gnss_pos_eci - tau * m.gnss_vel_eci;
-            let shifted: Length = norm(&(sat_pos - corrected_gnss_pos));
+            let corrected_gnss_pos = m.gnss_pos_eci - tau * m.gnss_vel_eci;
+            let shifted = norm(&(sat_pos - corrected_gnss_pos));
 
             // Clock offset (only rx for now)
-            let clock_correction: Length = speed_of_light() * rx_clock_bias;
+            let clock_correction = SPEED_OF_LIGHT * rx_clock_bias;
 
             // Relativistic error
-            let relativistic_bias: Time =
-                -2.0 / speed_of_light().powi(P2::new()) * dot(&m.gnss_pos_eci, &m.gnss_vel_eci);
-            let relativistic_correction: Length = speed_of_light() * relativistic_bias;
+            let relativistic_bias =
+                -2.0 / SPEED_OF_LIGHT.powi::<2>() * dot(&m.gnss_pos_eci, &m.gnss_vel_eci);
+            let relativistic_correction = SPEED_OF_LIGHT * relativistic_bias;
 
             y[idx] = shifted + clock_correction + relativistic_correction;
         }
@@ -125,7 +122,7 @@ pub fn get_jacobian(
         let mut h = QMatrix::<Y, X, MAX_SUPPORTED_SATS, 8>::zeros().to_base();
 
         for (idx, m) in measurements.iter().enumerate() {
-            let tau: Time = m.pseudorange / speed_of_light();
+            let tau: Time = m.pseudorange / SPEED_OF_LIGHT;
 
             // Apply light travel-time offset
             let corrected_gnss_pos: UVector3<Length> = m.gnss_pos_eci - tau * m.gnss_vel_eci;
@@ -135,7 +132,7 @@ pub fn get_jacobian(
             // Derivative by the position: the unit vector from the GNSS satellite to us
             let d_pos: UVector3<Ratio> = relative_pos / range;
             // Derivative by the clock bias
-            let d_bias: Velocity = speed_of_light();
+            let d_bias: Velocity = SPEED_OF_LIGHT;
 
             for axis in 0..3 {
                 h[(idx, axis)] = d_pos[axis].value;

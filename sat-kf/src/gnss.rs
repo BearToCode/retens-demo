@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 use retens::{
     builtin::math::integration::ode::{SolveIVPOptions, solve_ivp},
     prelude::*,
+    si::{angle::degree, length::kilometer, ratio::ratio},
 };
 use retens_aerospace::astro::{
     constants::planets::earth,
@@ -14,10 +15,6 @@ use retens_aerospace::astro::{
     time::{Epoch, Utc},
 };
 use retens_optimization::{equations::root, univariate::UnivariateOptions};
-use uom::{
-    ConstZero,
-    si::{angle::degree, length::kilometer, ratio::ratio},
-};
 
 use crate::EPOCH;
 
@@ -36,7 +33,7 @@ pub static GNSS_SATELLITES: LazyLock<Vec<GnssSatellite<'static>>> = LazyLock::ne
     for sat in satellites.iter_mut().by_ref() {
         // Propagate the orbit up to the current timestamp
         let delta_time: Time = EPOCH - sat.epoch;
-        let (pos_eci, vel_eci) = keplerian_to_inertial(&sat.orbit, earth::gm());
+        let (pos_eci, vel_eci) = keplerian_to_inertial(&sat.orbit, earth::GM);
         let initial_state = pos_eci.concat(&vel_eci);
 
         let (final_state, _) = solve_ivp(
@@ -44,7 +41,7 @@ pub static GNSS_SATELLITES: LazyLock<Vec<GnssSatellite<'static>>> = LazyLock::ne
                 let pos_eci: UVector3<Length> = y.slice::<0, 3>().into();
                 let vel_eci: UVector3<Velocity> = y.slice::<3, 3>().into();
 
-                let acc_eci: UVector3<Acceleration> = point_mass_gravity(pos_eci, earth::gm());
+                let acc_eci: UVector3<Acceleration> = point_mass_gravity(pos_eci, earth::GM);
 
                 let y_dot: QVector<axis![Velocity: 3, Acceleration: 3], 6> =
                     vel_eci.concat(&acc_eci);
@@ -62,7 +59,7 @@ pub static GNSS_SATELLITES: LazyLock<Vec<GnssSatellite<'static>>> = LazyLock::ne
         let pos_eci: UVector3<Length> = final_state.slice::<0, 3>().into();
         let vel_eci: UVector3<Velocity> = final_state.slice::<3, 3>().into();
 
-        sat.orbit = inertial_to_keplerian(&pos_eci, &vel_eci, earth::gm());
+        sat.orbit = inertial_to_keplerian(&pos_eci, &vel_eci, earth::GM);
     }
 
     satellites

@@ -8,7 +8,6 @@ use retens_aerospace::astro::{
     gravity::{TONGJI_GMMG2025S_4, spherical_harmonics_gravity},
     time::{Epoch, Utc},
 };
-use uom::ConstZero;
 
 use super::pseudorange::X;
 
