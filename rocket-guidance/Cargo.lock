@@ -2845,6 +2845,7 @@ name = "rocket-guidance"
 version = "0.1.0"
 dependencies = [
  "iced",
+ "nalgebra",
  "retens",
  "retens_aerospace",
  "retens_app",
