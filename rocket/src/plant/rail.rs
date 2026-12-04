@@ -14,7 +14,8 @@ pub const RAIL_LENGTH: Length = q!(length: 5.0 meter);
 pub const RAIL_ELEVATION: Random<Angle> =
     Random::gaussian(q!(angle: 85.0 degree), q!(angle: 1.0 degree));
 /// The azimuth of the rail, from North toward East.
-pub const RAIL_AZIMUTH: Angle = q!(angle: 0.0 degree);
+pub const RAIL_AZIMUTH: Random<Angle> =
+    Random::gaussian(q!(angle: 0.0 degree), q!(angle: 1.0 degree));
 
 /// A straight rail from the origin, along which the rocket slides with its nose forward.
 #[derive(Clone, Copy, Debug)]
@@ -57,11 +58,7 @@ impl LaunchRail {
     /// The net force on a rocket on the rail, of mass `mass`, moving at `v`, under the applied
     /// `force`: the rail takes up all of it but the component along the rail, and that too while
     /// the rocket rests on it and is pushed back, until the thrust overcomes the weight.
-    pub fn constrain(
-        &self,
-        force: UVector3<Force>,
-        v: UVector3<Velocity>,
-    ) -> UVector3<Force> {
+    pub fn constrain(&self, force: UVector3<Force>, v: UVector3<Velocity>) -> UVector3<Force> {
         let along = dot(&force, &self.direction);
         let speed = dot(&v, &self.direction);
 

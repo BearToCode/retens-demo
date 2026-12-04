@@ -72,6 +72,8 @@ pub fn plant(sim: &Simulation, input: PlantInput) -> PlantOutput {
     record!("q", q);
     record!("gravity", gravity);
     record!("thrust", thrust);
+    record!("aero_force", aero_force);
+    record!("aero_torque", aero_torque);
     record!("force", force);
 
     PlantOutput { x_dot }
