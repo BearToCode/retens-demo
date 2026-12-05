@@ -17,7 +17,7 @@ fn main() -> iced::Result {
         .run()
 }
 
-#[retens_api]
+#[continuous]
 fn model(sim: &Simulation) {
     // At rest at the foot of the rail, pointing along it
     let elevation = random!(RAIL_ELEVATION);

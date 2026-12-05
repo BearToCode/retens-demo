@@ -396,7 +396,7 @@ impl RollCoefficients {
     }
 }
 
-#[retens_api]
+#[continuous]
 pub fn aero(
     sim: &Simulation,
     p: UVector3<Length>,

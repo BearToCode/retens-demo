@@ -24,7 +24,7 @@ pub struct PlantOutput {
     pub x_dot: StateVectorDerivative,
 }
 
-#[retens_api]
+#[continuous]
 pub fn plant(sim: &Simulation, input: PlantInput) -> PlantOutput {
     let PlantInput { x, rail } = input;
 
