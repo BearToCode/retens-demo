@@ -12,7 +12,7 @@ use retens_aerospace::astro::{
 
 use crate::{dispersions, gnss::GnssSatellite};
 
-#[retens_api]
+#[continuous]
 pub fn satellite_dynamics(
     sim: &Simulation,
     epoch: Epoch<Utc>,
@@ -47,7 +47,7 @@ pub fn satellite_dynamics(
     (pos_eci.get(), vel_eci.get())
 }
 
-#[retens_api]
+#[continuous]
 pub fn gnss_satellite_dynamics(
     sim: &Simulation,
     sat: &GnssSatellite,

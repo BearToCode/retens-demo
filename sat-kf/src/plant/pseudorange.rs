@@ -13,9 +13,10 @@ use crate::{
     plant::random::gaussian_rng,
 };
 
-const SENSOR_FREQUENCY: Frequency = from_base(1.0);
+const SENSOR_FREQUENCY: Frequency = q!(frequency: 1.0 hertz);
+const MIN_RAY_ALTITUDE: Length = q!(length: 100.0 kilometer);
 
-#[retens_api(frequency = SENSOR_FREQUENCY, initial = None)]
+#[discrete(SENSOR_FREQUENCY)]
 pub fn pseudorange(
     sim: &Simulation,
     sat_pos: UVector3<Length>,
@@ -51,8 +52,6 @@ pub fn pseudorange(
 }
 
 fn can_signal_pass(sat_pos: UVector3<Length>, gnss_pos: UVector3<Length>) -> bool {
-    let min_ray_altitude: Length = q!(length: 100.0 kilometer);
-
     // Estimate the minimum altitude of the traveling signal
     let r_sat_gnss: UVector3<Length> = gnss_pos - sat_pos;
     let theta: Angle = dot(
@@ -65,10 +64,10 @@ fn can_signal_pass(sat_pos: UVector3<Length>, gnss_pos: UVector3<Length>) -> boo
     // Below 90 degrees, the signal travels away from the Earth, so its lowest point is at the
     // receiver
     theta < q!(angle: 90.0 degree)
-        || distance_from_earth > min_ray_altitude + earth::EQUATORIAL_RADIUS
+        || distance_from_earth > MIN_RAY_ALTITUDE + earth::EQUATORIAL_RADIUS
 }
 
-#[retens_api]
+#[continuous]
 pub fn clock_bias(sim: &Simulation) -> Time {
     let x0: Time = random!(CLOCK_INITIAL_TIME_OFFSET);
     let y0: Ratio = random!(CLOCK_INITIAL_FREQUENCY_OFFSET);

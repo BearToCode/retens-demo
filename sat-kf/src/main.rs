@@ -16,7 +16,7 @@ mod plant;
 pub const EPOCH: Epoch<Utc> = Epoch::<Utc>::from_unix(1_795_750_000, 0);
 
 fn main() -> iced::Result {
-    let analysis = Analysis::monte_carlo(3, 0).with_duration(q!(time: 12_000.0 second));
+    let analysis = Analysis::monte_carlo(50, 0).with_duration(q!(time: 12_000.0 second));
     let config = Config::decode(include_str!("../layout.json")).expect("Invalid configuration");
     Viewer::new(analysis, model, || rk4(q!(time: 10.0 second)))
         .with_environment(environment::earth(EPOCH))
@@ -24,14 +24,15 @@ fn main() -> iced::Result {
         .run()
 }
 
-#[retens_api]
+#[continuous]
 fn model(sim: &Simulation) {
     let epoch = EPOCH + sim.time();
 
     let from_plant = plant(sim, PlantInput { epoch });
     let true_pos = from_plant.true_pos_eci;
-    let estimated_pos = flight_computer(sim, from_plant);
 
-    let pos_error: Length = norm(&(estimated_pos - true_pos));
+    let from_fc = flight_computer(sim, from_plant);
+
+    let pos_error: Length = norm(&(from_fc.position - true_pos));
     record!("pos_error", pos_error);
 }

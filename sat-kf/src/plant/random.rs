@@ -1,6 +1,6 @@
 use retens::{arch::simulation::NumericallySerializable, builtin::math::rng::Rng, prelude::*};
 
-#[retens_api]
+#[continuous]
 pub fn gaussian_rng<T: NumericallySerializable>(sim: &Simulation, nominal: T, deviation: T) -> T {
     let call_seed = random!(Random::uniform(0.0, 0.0, u64::MAX as f64)) as u64;
 

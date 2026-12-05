@@ -33,12 +33,12 @@ pub struct GnssSensorMeasurement {
 }
 
 /// Adds zero-mean isotropic Gaussian noise to a 3-vector.
-#[retens_api]
+#[continuous]
 fn add_noise<Q: IsQuantity + Copy>(sim: &Simulation, value: UVector3<Q>, std: Q) -> UVector3<Q> {
     value + gaussian_rng(sim, QVector3::zeros(), QVector3::new(std, std, std))
 }
 
-#[retens_api]
+#[continuous]
 pub fn plant(sim: &Simulation, input: PlantInput) -> PlantOutput {
     let (sat_pos, _) = satellite_dynamics(sim, input.epoch);
     let rx_clock_bias = clock_bias(sim);
